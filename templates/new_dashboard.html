@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Fitness Dashboard</title>
+
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/feather-icons"></script>
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/new_dashboard_style.css') }}">
+</head>
+
+<body>
+<div class="dashboard-wrapper">
+
+  <!-- ===== SIDEBAR ===== -->
+  <nav class="sidebar">
+    <div class="sidebar-header">
+      <i data-feather="activity"></i>
+      <span>FitCo</span>
+    </div>
+
+    <ul class="sidebar-links">
+      <li class="active">
+        <a href="{{ url_for('new_dashboard') }}">
+          <i data-feather="grid"></i><span>Dashboard</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('select_exercise') }}">
+          <i data-feather="video"></i><span>Workouts</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('history') }}">
+          <i data-feather="clock"></i><span>History</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('settings') }}">
+          <i data-feather="settings"></i><span>Settings</span>
+        </a>
+      </li>
+    </ul>
+
+    <ul class="sidebar-footer">
+      <li>
+        <a href="{{ url_for('profile') }}">
+          <i data-feather="user"></i><span>Profile</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('logout') }}">
+          <i data-feather="log-out"></i><span>Logout</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- ===== MAIN + AI BODY ===== -->
+  <div class="dashboard-body">
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content">
+
+      <div class="main-header">
+        <h1>Welcome back, {{ user.nickname or user.username }}!</h1>
+        <p>Let’s crush your goals today 💪</p>
+        <div class="header-separator"></div>
+      </div>
+
+      <div class="dashboard-grid">
+
+        <div class="card">
+          <h3>Level</h3>
+          <strong>Intermediate</strong>
+        </div>
+
+        <div class="card">
+          <h3>Workouts</h3>
+          <strong>{{ total_workouts }}</strong>
+        </div>
+
+        <div class="card">
+          <h3>Calories</h3>
+          <strong>{{ total_calories }}</strong>
+        </div>
+
+        <!-- Accuracy -->
+        <div class="card accuracy-card" data-accuracy="{{ accuracy }}">
+          <h3>Accuracy</h3>
+          <div class="progress-ring">
+            <svg class="progress-ring-svg" viewBox="0 0 160 160">
+              <circle class="progress-ring-circle-bg" cx="80" cy="80" r="70"></circle>
+              <circle class="progress-ring-circle" cx="80" cy="80" r="70"></circle>
+            </svg>
+            <div class="progress-ring-text">{{ accuracy }}%</div>
+          </div>
+        </div>
+
+        <!-- Live Summary -->
+        <div class="card workout-summary-card">
+          <h3>Live Workout Summary</h3>
+
+          <div class="summary-grid">
+            <div class="summary-item">
+              <span>Reps</span>
+              <strong>{{ live.reps }}</strong>
+            </div>
+            <div class="summary-item">
+              <span>Sets</span>
+              <strong>{{ live.sets }}</strong>
+            </div>
+            <div class="summary-item">
+              <span>Duration</span>
+              <strong>{{ live.duration }}</strong>
+            </div>
+            <div class="summary-item">
+              <span>Status</span>
+              <strong>Active</strong>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- ===== AI ASSISTANT ===== -->
+    <aside class="ai-panel">
+      <div class="ai-header">AI Fitness Assistant</div>
+
+      <div id="chatbox" class="ai-chatbox"></div>
+
+      <div class="ai-input">
+        <input id="user-message" placeholder="Ask about posture, diet, workout..."
+               onkeydown="if(event.key==='Enter') sendMessage()">
+        <button onclick="sendMessage()">Send</button>
+      </div>
+    </aside>
+
+  </div>
+</div>
+
+<script>
+  feather.replace();
+
+  // Accuracy ring
+  const accCard = document.querySelector(".accuracy-card");
+  if (accCard) {
+    const value = accCard.dataset.accuracy || 0;
+    const circle = accCard.querySelector(".progress-ring-circle");
+    const radius = 70;
+    const circumference = 2 * Math.PI * radius;
+
+    circle.style.strokeDasharray = circumference;
+    circle.style.strokeDashoffset =
+      circumference - (circumference * value) / 100;
+  }
+
+  function addMessage(text, cls) {
+    const box = document.getElementById("chatbox");
+    const div = document.createElement("div");
+    div.className = cls;
+    div.innerText = text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function sendMessage() {
+    const input = document.getElementById("user-message");
+    const message = input.value.trim();
+    if (!message) return;
+
+    addMessage(message, "user-msg");
+    input.value = "";
+
+    fetch("/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message })
+    })
+      .then(res => res.json())
+      .then(data => addMessage(data.reply, "bot-msg"))
+      .catch(() => addMessage("AI server not reachable", "bot-msg"));
+  }
+</script>
+
+</body>
+</html>

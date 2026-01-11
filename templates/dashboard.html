@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Fitness - Select Workout</title>
+    <!-- Fonts and Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/feather-icons"></script>
+    <!-- Main Stylesheet (using the new dashboard style) -->
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/new_dashboard_style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="dashboard-wrapper">
+      <!-- ==== Sidebar Navigation ==== -->
+      <nav class="sidebar">
+        <div class="sidebar-header">
+          <i data-feather="activity"></i>
+          <span>FitCo</span>
+        </div>
+        <ul class="sidebar-links">
+          <li>
+            <a href="{{ url_for('new_dashboard') }}"
+              ><i data-feather="grid"></i><span>Dashboard</span></a
+            >
+          </li>
+          <li class="active">
+            <a href="{{ url_for('select_exercise') }}"
+              ><i data-feather="video"></i><span>Workouts</span></a
+            >
+          </li>
+          <li>
+            <a href="{{ url_for('history') }}"
+              ><i data-feather="clock"></i><span>History</span></a
+            >
+          </li>
+          <li>
+            <a href="{{ url_for('settings') }}"
+              ><i data-feather="settings"></i><span>Settings</span></a
+            >
+          </li>
+        </ul>
+        <ul class="sidebar-footer">
+          <li>
+            <a href="{{ url_for('profile') }}"><i data-feather="user"></i><span>Profile</span></a>
+          </li>
+          <li>
+            <a href="{{ url_for('logout') }}"><i data-feather="log-out"></i><span>Logout</span></a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- ==== Main Content ==== -->
+      <main class="main-content exercise-selection-page">
+        <div class="card exercise-list-card">
+          <h1 class="exercise-list-header">Select an Exercise</h1>
+          <ul class="exercise-list">
+            {% for exercise in exercises %}
+            <li
+              class="exercise-item {% if exercise.disabled %}disabled{% endif %}"
+            >
+              <div class="exercise-info">
+                <span class="exercise-name">{{ exercise.name }}</span>
+                <span class="exercise-last-performed"
+                  >Last done: {{ exercise.last_performed }}</span
+                >
+              </div>
+              <div class="exercise-actions">
+                <a
+                  href="{{ url_for('history', exercise=exercise.name) }}"
+                  class="button history-button"
+                  title="View history for {{ exercise.name }}"
+                >
+                  <i data-feather="clock"></i> History
+                </a>
+                {% if not exercise.disabled %}
+                <a
+                  {# If ask_camera_permission is true, go to confirmation page first #}
+                  {% if config.ask_camera_permission %}
+                    href="{{ url_for('confirm_camera', exercise=exercise.id) }}"
+                  {% else %}
+                    href="{{ url_for('workout', exercise=exercise.id) }}"
+                  {% endif %}
+                  class="button start-button"
+                >
+                  Start <i data-feather="play"></i>
+                </a>
+                {% else %}
+                <a href="#" class="button start-button disabled">
+                  Soon <i data-feather="lock"></i>
+                </a>
+                {% endif %}
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </main>
+    </div>
+    <script>
+      feather.replace(); // Initialize feather icons
+
+      // --- Persistent Theme Loader ---
+      const savedTheme = localStorage.getItem("theme") || "dark";
+      document.documentElement.setAttribute("data-theme", savedTheme);
+
+      // --- Page Transition Animation ---
+      document.addEventListener("DOMContentLoaded", () => {
+        const sidebarLinks = document.querySelectorAll(".sidebar-links a");
+        const mainContent = document.querySelector(".main-content");
+
+        sidebarLinks.forEach((link) => {
+          // Don't animate external links or the currently active page
+          if (
+            link.parentElement.classList.contains("active") ||
+            !link.href.startsWith(window.location.origin)
+          ) {
+            return;
+          }
+
+          link.addEventListener("click", function (e) {
+            e.preventDefault();
+            mainContent.classList.add("fade-out");
+            setTimeout(() => {
+              window.location.href = this.href;
+            }, 500); // Match CSS animation duration
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
+  </body>
+</html>

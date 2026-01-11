@@ -1,0 +1,521 @@
+/* Global Reset & Body Styling */
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden; /* Prevent body scrollbars */
+  background-color: #0d0d0d; /* Match container background to avoid white flashes */
+}
+
+/* Root Layout */
+.container {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #0d0d0d;
+  font-family: "Poppins", sans-serif;
+  overflow: hidden;
+  padding: 10px; /* Add padding to create space for child borders */
+  box-sizing: border-box; /* Include padding in total width/height */
+  gap: 10px; /* Create a visual gap between the panels */
+}
+
+/* Camera Section - 70% initially */
+.camera-section {
+  flex: 7; /* Use flex-grow ratio */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #111;
+  border-right: 2px solid rgba(255, 255, 255, 0.1);
+  animation: fadeInLeft 0.8s ease;
+  position: relative;
+  overflow: hidden; /* important so the feed doesn’t spill */
+  border-radius: 12px; /* Round all 4 corners */
+  transition: flex 0.3s ease; /* Add smooth transition for flex changes */
+}
+
+.camera-section video,
+.camera-section img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* fills the panel without distortion */
+  border-radius: inherit; /* matches camera-section rounded corners */
+  box-shadow: 0 0 25px rgba(0, 255, 150, 0.2);
+  animation: smoothAppear 1s ease;
+  cursor: pointer;
+}
+
+/* Resizer */
+.resizer {
+  width: 5px;
+  cursor: col-resize;
+  background-color: rgba(255, 255, 255, 0.1);
+  transition: background 0.2s ease;
+}
+
+.resizer:hover {
+  background-color: rgba(0, 255, 150, 0.5);
+}
+
+/* States Section - 30% initially */
+.states-section {
+  flex: 3; /* Use flex-grow ratio */
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  background: linear-gradient(180deg, #1c1c1c, #0f0f0f);
+  color: #fff;
+  overflow: hidden; /* Remove scrollbars */
+  animation: fadeInRight 0.8s ease;
+  border-radius: 12px; /* Round all 4 corners */
+  transition: flex 0.3s ease; /* Add smooth transition for flex changes */
+}
+
+/* Utility class to disable transition during active drag */
+.no-transition {
+  transition: none !important;
+}
+
+/* Heading inside stats */
+.states-section h2 {
+  font-size: 1.4rem;
+  margin-bottom: 15px;
+  font-weight: 600;
+  border-bottom: 2px solid rgba(0, 255, 150, 0.5);
+  padding-bottom: 8px;
+}
+
+/* Target Reps Input Styling */
+.target-reps-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 15px;
+  font-size: 1rem;
+}
+.target-reps-container label {
+  font-weight: 500;
+  color: #ccc;
+}
+.target-reps-container input {
+  width: 60px;
+  padding: 5px 8px;
+  background-color: #333;
+  color: #fff;
+  border: 1px solid #555;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 1rem;
+  -webkit-appearance: none; /* Removes default spinner on some browsers */
+  margin: 0; /* Removes default margin on some browsers */
+}
+
+/* The switch - a box around the slider */
+.switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+/* Hide default HTML checkbox */
+.switch input { opacity: 0; width: 0; height: 0; }
+/* The slider */
+.slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #333; transition: .4s; border-radius: 26px; }
+.slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+input:checked + .slider { background-color: #00ff99; } /* Use accent color */
+input:checked + .slider:before { transform: translateX(24px); }
+
+
+/* Container for Rep Counter and Landmark Toggle */
+.reps-toggle-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 2px 0; /* Match the margin of the #reps p tag */
+}
+
+/* Wrapper for the toggle switch and its label */
+.toggle-wrapper {
+  display: flex;
+  flex-direction: column; /* Stack label on top of switch */
+  align-items: flex-end; /* Align items to the right */
+  gap: 4px; /* Space between the label and the switch */
+}
+
+.toggle-label {
+  font-size: 0.8rem; /* Make label slightly smaller */
+  color: #ccc;
+  font-weight: 500;
+  cursor: pointer; /* Makes it feel clickable */
+  margin-right: 2px; /* Align text nicely with the switch */
+}
+
+/* Stats Text Styling */
+.states-section p {
+  margin: 8px 0;
+  font-size: 1rem;
+  color: #ccc;
+}
+
+#reps, #stage {
+  font-size: 1.6rem; /* Larger font for key stats */
+  font-weight: 500;
+  color: #fff;
+  margin: 0; /* Remove margin since the container now handles it */
+  text-shadow: 0 0 5px rgba(0, 255, 150, 0.3); /* Subtle glow effect */
+}
+
+#warning {
+  font-weight: 600;
+  color: #ffcc00; /* A distinct warning color */
+  min-height: 1.2em; /* Prevent layout shift when warning appears/disappears */
+  font-size: 1.1rem;
+  margin: 10px 0;
+}
+
+/* Smooth Button Styling */
+button {
+  border: none;
+  font-weight: 600;
+  font-size: 1.1rem; /* Larger text */
+  padding: 20px 10px; /* More vertical padding for a square look */
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  flex: 1; /* Each button takes up equal space */
+  text-align: center;
+}
+
+button:hover {
+  transform: translateY(-2px) scale(1.05);
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+/* Button Container */
+.button-container {
+  display: flex;
+  gap: 10px; /* Space between buttons */
+  margin-top: 20px; /* Space below the progress bar */
+}
+
+.dashboard-button-container {
+  margin-top: auto; /* Pushes this to the bottom of the flex container */
+  padding-top: 20px; /* Add some space above it */
+}
+
+/* Start Button - Primary Action */
+#startButton {
+  background: linear-gradient(135deg, #00ff99, #00ccff);
+  color: #0d0d0d; /* Dark text on light background */
+  box-shadow: 0 4px 15px rgba(0, 255, 200, 0.2);
+}
+#startButton:hover {
+  box-shadow: 0 6px 20px rgba(0, 255, 200, 0.35);
+}
+
+/* Stop Button - Secondary/Destructive Action */
+#stopButton {
+  background: linear-gradient(135deg, #ff5f6d, #ff7c65);
+  color: #fff; /* Light text on dark background */
+  box-shadow: 0 4px 15px rgba(255, 95, 109, 0.3);
+}
+#stopButton:hover {
+  box-shadow: 0 6px 20px rgba(255, 95, 109, 0.4);
+}
+
+/* Dashboard Button - Neutral/Info Action */
+#dashboardButton {
+  background: linear-gradient(135deg, #434343, #222222);
+  color: #fff;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+#dashboardButton:hover {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* Animations */
+@keyframes fadeInLeft {
+  from { opacity: 0; transform: translateX(-50px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes fadeInRight {
+  from { opacity: 0; transform: translateX(50px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes smoothAppear {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Fullscreen toggle */
+.camera-section.fullscreen {
+  flex: 1 1 100% !important;
+}
+.states-section.hidden {
+  display: none !important;
+}
+.resizer.hidden {
+  display: none !important;
+}
+
+/* Progress Bar Styling */
+progress {
+  width: 100%;
+  height: 18px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #222;
+  box-shadow: 0 0 5px rgba(0,255,150,0.2);
+}
+progress::-webkit-progress-bar {
+  background: #222;
+}
+progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #00ff99, #00ccff);
+  border-radius: 8px;
+}
+progress::-moz-progress-bar {
+  background: linear-gradient(90deg, #00ff99, #00ccff);
+  border-radius: 8px;
+}
+
+/* Error Log Styling */
+#errorLogContainer {
+  margin-top: 20px;
+  padding: 15px;
+  background-color: rgba(255, 204, 0, 0.1); /* Faint yellow background */
+  border-radius: 8px;
+  border-left: 4px solid #ffcc00; /* Yellow accent border */
+  min-height: 50px;
+  max-height: 150px; /* Set a maximum height */
+  overflow-y: auto; /* Add vertical scrollbar only when content overflows */
+  scroll-behavior: smooth; /* optional smooth effect for manual scrolls */
+}
+
+#errorLog {
+  color: #ffcc00; /* Yellow text */
+  font-size: 0.9rem;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+/* Utility class to hide elements */
+/* Use opacity and pointer-events for hiding to keep elements in the DOM */
+.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease; /* Add a fade-out transition */
+}
+
+.no-feedback {
+  color: #888; /* A dimmer color for the placeholder text */
+  font-style: italic;
+}
+
+/* --- Intro Video Overlay --- */
+.video-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.9);
+  z-index: 1000; /* Ensure it's on top of everything */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 20px; 
+  animation: smoothAppear 0.5s ease;
+}
+
+#introVideo {
+  width: 80%;
+  max-width: 960px; /* Limit video size on large screens */
+  border-radius: 12px;
+  box-shadow: 0 0 30px rgba(0, 255, 150, 0.2);
+}
+
+.intro-skip-button {
+  background: linear-gradient(135deg, #ff5f6d, #ff7c65);
+  color: #fff;
+  box-shadow: 0 4px 15px rgba(255, 95, 109, 0.3);
+  padding: 15px 30px; /* Specific padding */
+  flex: 0; /* Don't grow */
+}
+
+.intro-skip-button:hover {
+  box-shadow: 0 6px 20px rgba(255, 95, 109, 0.4);
+}
+
+/* --- Pop-up Modal Styling --- */
+.popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.popup-container {
+  background: linear-gradient(180deg, #1c1c1c, #0f0f0f);
+  color: #fff;
+  border-radius: 16px;
+  padding: 24px 32px;
+  width: 90%;
+  max-width: 450px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transform: translateY(20px) scale(0.95);
+  opacity: 0;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+  text-align: center;
+}
+
+.popup-overlay.visible {
+  opacity: 1;
+}
+
+.popup-overlay.visible .popup-container {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+.popup-container h2 {
+  margin-bottom: 20px;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #00ff99;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.popup-container p {
+  margin: 10px 0;
+  font-size: 1.1rem;
+  color: #ccc;
+}
+
+.popup-container p b {
+  color: #fff;
+  font-weight: 600;
+}
+
+.popup-container .feedback-text {
+  margin-top: 20px;
+  font-style: italic;
+  color: #aaa;
+  border-left: 3px solid #00ff99;
+  padding-left: 15px;
+  text-align: left;
+}
+
+.popup-button-group {
+  margin-top: 25px;
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+
+/* Explanation Popup Specifics */
+.popup-container.explanation-popup {
+  max-width: 700px;
+  text-align: left;
+}
+
+.issue-counts-container {
+  margin: 20px 0;
+  padding: 15px;
+  background: rgba(255, 204, 0, 0.08);
+  border-radius: 8px;
+  border-left: 3px solid #ffcc00;
+}
+
+.issue-counts-container h4 {
+  margin-top: 0;
+  margin-bottom: 10px;
+  color: #ffcc00;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.issue-counts-container ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.issue-counts-container li {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  text-transform: capitalize;
+}
+
+.explanation-popup .accuracy-bar-container {
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.explanation-popup .accuracy-bar-container p {
+  margin-bottom: 8px;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.explanation-popup .accuracy-progress-bg {
+  width: 100%;
+  background: #2a2a2a;
+  border-radius: 8px;
+  height: 12px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.explanation-popup .accuracy-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #00ccff, #00ff99);
+  border-radius: 8px;
+  transition: width 0.5s ease-out;
+}
+
+.explanation-popup table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #fff;
+  font-size: 0.95rem;
+  margin-top: 20px;
+}
+
+.explanation-popup th,
+.explanation-popup td {
+  padding: 12px 15px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.explanation-popup thead th {
+  background: rgba(34, 34, 34, 0.5);
+  text-align: left;
+  font-weight: 600;
+  color: #00ff99;
+}
+
+.explanation-popup tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.explanation-popup td:first-child {
+  font-weight: 500;
+  color: #ccc;
+}

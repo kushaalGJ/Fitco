@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Workout History</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/feather-icons"></script>
+
+    <!-- Main Styles -->
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/new_dashboard_style.css') }}"
+    />
+  </head>
+
+  <body>
+    <div class="dashboard-wrapper">
+      <!-- Sidebar -->
+      <nav class="sidebar">
+        <div class="sidebar-header">
+          <i data-feather="activity"></i>
+          <span>FitCo</span>
+        </div>
+
+        <ul class="sidebar-links">
+          <li>
+            <a href="{{ url_for('new_dashboard') }}">
+              <i data-feather="grid"></i><span>Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('select_exercise') }}">
+              <i data-feather="video"></i><span>Workouts</span>
+            </a>
+          </li>
+          <li class="active">
+            <a href="{{ url_for('history') }}">
+              <i data-feather="clock"></i><span>History</span>
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('settings') }}">
+              <i data-feather="settings"></i><span>Settings</span>
+            </a>
+          </li>
+        </ul>
+
+        <ul class="sidebar-footer">
+          <li>
+            <a href="{{ url_for('profile') }}">
+              <i data-feather="user"></i><span>Profile</span>
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('logout') }}">
+              <i data-feather="log-out"></i><span>Logout</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Main -->
+      <main class="main-content">
+        <h3 class="page-title">
+          Workout History — {{ session['nickname'] or session['username'] }}
+        </h3>
+
+        {% if history %}
+        <div class="card-header">
+          <div class="search-container">
+            <i data-feather="search"></i>
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Filter by exercise name..."
+              autocomplete="off"
+            />
+            <div id="suggestionsBox" class="suggestions-box"></div>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th class="sortable-header" data-sort-col="0">
+                  Date & Time <span class="sort-indicator">▼</span>
+                </th>
+                <th>Exercise</th>
+                <th class="sortable-header" data-sort-col="2" data-sort-type="number">
+                  Total Reps
+                </th>
+                <th class="sortable-header" data-sort-col="3" data-sort-type="number">
+                  Duration (sec)
+                </th>
+                <th>Avg Angle</th>
+                <th>Feedback</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {% for entry in history %}
+              <tr>
+                <td>{{ entry.timestamp }}</td>
+                <td>{{ entry.exercise }}</td>
+                <td>{{ entry.reps }}</td>
+                <td>{{ entry.duration_seconds }}</td>
+                <td>{{ entry.avg_angle }}</td>
+                <td>{{ entry.feedback }}</td>
+                <td>
+                  <button
+                    class="delete-btn"
+                    data-timestamp="{{ entry.timestamp }}"
+                  >
+                    Delete
+                  </button>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="no-history">No workout history yet.</p>
+        {% endif %}
+      </main>
+    </div>
+
+    <script>
+      feather.replace();
+
+      // ✅ FIXED: Jinja-safe JSON parsing
+      const uniqueExercises = JSON.parse('{{ unique_exercises | tojson | safe }}');
+
+      const savedTheme = localStorage.getItem("theme") || "dark";
+      document.documentElement.setAttribute("data-theme", savedTheme);
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const table = document.querySelector("table");
+        if (!table) return;
+
+        const tbody = table.querySelector("tbody");
+        const searchInput = document.getElementById("searchInput");
+        const suggestionsBox = document.getElementById("suggestionsBox");
+
+        function filterTable() {
+          const filter = searchInput.value.toLowerCase();
+          [...tbody.rows].forEach((row) => {
+            row.style.display = row.cells[1].textContent
+              .toLowerCase()
+              .includes(filter)
+              ? ""
+              : "none";
+          });
+        }
+
+        searchInput.addEventListener("input", () => {
+          suggestionsBox.innerHTML = "";
+          const value = searchInput.value.toLowerCase();
+
+          uniqueExercises
+            .filter((e) => e.toLowerCase().includes(value))
+            .forEach((e) => {
+              const div = document.createElement("div");
+              div.textContent = e;
+              div.onclick = () => {
+                searchInput.value = e;
+                suggestionsBox.style.display = "none";
+                filterTable();
+              };
+              suggestionsBox.appendChild(div);
+            });
+
+          suggestionsBox.style.display = value ? "block" : "none";
+          filterTable();
+        });
+      });
+    </script>
+  </body>
+</html>
